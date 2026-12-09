@@ -6,8 +6,17 @@ import urlRoutes from "./routers/url.routes";
 import { validate } from "./middlewares/validate";
 import { shortCodeParamSchema } from "./validators/url.validator";
 import { redirectUrl } from "./controllers/url.controller";
+import cors from "cors";
 
 const app = express();
+
+app.use(
+  cors({
+    origin: "http://localhost:5173",
+  })
+);
+
+app.use(express.json());
 
 const PORT = Number(process.env.PORT) || 5000;
 
