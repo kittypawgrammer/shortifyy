@@ -8,6 +8,9 @@ import { shortCodeParamSchema } from "./validators/url.validator";
 import { redirectUrl } from "./controllers/url.controller";
 import cors from "cors";
 
+import "dotenv/config";
+import { redisClient } from "./config/redis";
+
 const app = express();
 
 app.use(
@@ -44,28 +47,36 @@ app.use((err: any, _req: express.Request, res: express.Response, _next: express.
     res.status(err?.status || 500).json({ message: "Internal server error" });
 });
 
+
+
 const startServer = async () => {
+  try {
+    // Check PostgreSQL connection
+    await pool.query("SELECT NOW()");
+    console.log("PostgreSQL connected successfully!");
+
+    // Initialize database tables
+    await initializeDatabase();
+
+    // Connect Redis
     try {
-        // Verify database connection
-        await pool.query("SELECT NOW()");
-
-        console.log("PostgreSQL connected successfully!");
-
-        // Initialize database tables
-        await initializeDatabase();
-
-        // Start Express server
-        app.listen(PORT, () => {
-            console.log(`Server running on port ${PORT}`);
-        });
-
+      await redisClient.connect();
+      console.log("Redis connected successfully!");
     } catch (error) {
-        console.error("Application startup failed:", error);
-
-        await pool.end();
-
-        process.exit(1);
+      console.error("Redis unavailable. Continuing without cache.", error);
     }
+
+    // Start Express server
+    app.listen(PORT, () => {
+      console.log(`Server running on port ${PORT}`);
+    });
+
+  } catch (error) {
+    console.error("Application startup failed:", error);
+
+    await pool.end();
+    process.exit(1);
+  }
 };
 
 startServer();
