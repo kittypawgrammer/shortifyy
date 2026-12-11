@@ -23,8 +23,6 @@ app.use(express.json());
 
 const PORT = Number(process.env.PORT) || 5000;
 
-app.use(express.json());
-
 app.use("/api/urls", urlRoutes);
 
 
@@ -58,13 +56,12 @@ const startServer = async () => {
     // Initialize database tables
     await initializeDatabase();
 
-    // Connect Redis
-    try {
-      await redisClient.connect();
-      console.log("Redis connected successfully!");
-    } catch (error) {
-      console.error("Redis unavailable. Continuing without cache.", error);
-    }
+    // Connect Redis without waiting: connect() retries until Redis is reachable,
+    // and requests fall back to PostgreSQL in the meantime
+    redisClient
+      .connect()
+      .then(() => console.log("Redis connected successfully!"))
+      .catch((error) => console.error("Redis connection failed:", error));
 
     // Start Express server
     app.listen(PORT, () => {

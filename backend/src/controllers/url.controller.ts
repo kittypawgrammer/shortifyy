@@ -21,6 +21,13 @@ const findOr404 = async (req: Request, res: Response) => {
   return url;
 };
 
+// Count a click in the background so it never delays or fails a redirect
+const recordClick = (shortCode: string): void => {
+  incrementClickCount(shortCode).catch((error) => {
+    console.error("Click count update failed:", error);
+  });
+};
+
 // Create a shortened URL
 export const createShortUrl = asyncHandler(async (req, res) => {
   // Body already validated by the validate() middleware
@@ -60,7 +67,7 @@ export const redirectUrl = async (
 
     if (cachedUrl) {
       console.log("Cache HIT:", shortCode);
-      await incrementClickCount(shortCode);
+      recordClick(shortCode);
       res.redirect(302, cachedUrl);
       return;
     }
@@ -99,7 +106,7 @@ export const redirectUrl = async (
     }
 
     // 6. Redirect to original URL
-    await incrementClickCount(shortCode);
+    recordClick(shortCode);
     res.redirect(302, url.original_url);
 
   } catch (error) {
