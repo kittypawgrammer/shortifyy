@@ -11,7 +11,7 @@ The application allows users to convert long URLs into short, shareable URLs. Wh
 - TypeScript
 - Vite
 - Axios (API communication)
-- CSS / Tailwind CSS (UI styling)
+- CSS (UI styling)
 
 ### Backend
 - Node.js
@@ -46,7 +46,7 @@ url-shortener/
 │   │   ├── config/
 │   │   │   └── db.ts
 │   │   │
-│   │   ├── routes/
+│   │   ├── routers/
 │   │   │   └── url.routes.ts
 │   │   │
 │   │   ├── controllers/
@@ -55,10 +55,14 @@ url-shortener/
 │   │   ├── services/
 │   │   │   └── url.service.ts
 │   │   │
-│   │   ├── middleware/
-│   │   ├── types/
+│   │   ├── constants/
+│   │   ├── database/
+│   │   ├── middlewares/
+│   │   ├── utils/
+│   │   ├── validators/
 │   │   └── server.ts
 │   │
+│   ├── tests/
 │   ├── .env
 │   ├── .env.example
 │   ├── package.json
@@ -121,15 +125,34 @@ Additional tables can be introduced for users and click analytics as the project
 
 ## 5. API Endpoints
 
+Implemented so far: `POST /api/urls`, `GET /:shortCode` and `GET /api/urls/:shortCode`. The rest are planned.
+
 | Method | Endpoint | Description |
 |---|---|---|
-| POST | `/api/urls/shorten` | Create a shortened URL |
+| POST | `/api/urls` | Create a shortened URL |
 | GET | `/:shortCode` | Redirect to original URL |
 | GET | `/api/urls` | Retrieve all URLs |
 | GET | `/api/urls/:shortCode` | Get URL details |
 | GET | `/api/urls/:shortCode/analytics` | Get click analytics |
 | PATCH | `/api/urls/:shortCode` | Update URL settings |
 | DELETE | `/api/urls/:shortCode` | Delete a shortened URL |
+
+## Getting Started (Local Setup)
+
+Requires Node.js, PostgreSQL and (optionally) Redis.
+
+```bash
+# Backend (copy .env.example to .env and fill it in first)
+cd backend
+npm install
+npm run dev
+npm test
+
+# Frontend (copy .env.example to .env first)
+cd frontend
+npm install
+npm run dev
+```
 
 ## 6. Development Roadmap
 

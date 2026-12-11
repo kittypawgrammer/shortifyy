@@ -1,4 +1,5 @@
 
+import "dotenv/config";
 import express from "express";
 import { pool } from "./config/db";
 import { initializeDatabase } from "./database/init";
@@ -7,20 +8,19 @@ import { validate } from "./middlewares/validate";
 import { shortCodeParamSchema } from "./validators/url.validator";
 import { redirectUrl } from "./controllers/url.controller";
 import cors from "cors";
+import { redisClient } from "./config/redis";
 
 const app = express();
 
 app.use(
   cors({
-    origin: "http://localhost:5173",
+    origin: process.env.CORS_ORIGIN || "http://localhost:5173",
   })
 );
 
 app.use(express.json());
 
 const PORT = Number(process.env.PORT) || 5000;
-
-app.use(express.json());
 
 app.use("/api/urls", urlRoutes);
 
@@ -44,28 +44,35 @@ app.use((err: any, _req: express.Request, res: express.Response, _next: express.
     res.status(err?.status || 500).json({ message: "Internal server error" });
 });
 
+
+
 const startServer = async () => {
-    try {
-        // Verify database connection
-        await pool.query("SELECT NOW()");
+  try {
+    // Check PostgreSQL connection
+    await pool.query("SELECT NOW()");
+    console.log("PostgreSQL connected successfully!");
 
-        console.log("PostgreSQL connected successfully!");
+    // Initialize database tables
+    await initializeDatabase();
 
-        // Initialize database tables
-        await initializeDatabase();
+    // Connect Redis without waiting: connect() retries until Redis is reachable,
+    // and requests fall back to PostgreSQL in the meantime
+    redisClient
+      .connect()
+      .then(() => console.log("Redis connected successfully!"))
+      .catch((error) => console.error("Redis connection failed:", error));
 
-        // Start Express server
-        app.listen(PORT, () => {
-            console.log(`Server running on port ${PORT}`);
-        });
+    // Start Express server
+    app.listen(PORT, () => {
+      console.log(`Server running on port ${PORT}`);
+    });
 
-    } catch (error) {
-        console.error("Application startup failed:", error);
+  } catch (error) {
+    console.error("Application startup failed:", error);
 
-        await pool.end();
-
-        process.exit(1);
-    }
+    await pool.end();
+    process.exit(1);
+  }
 };
 
 startServer();

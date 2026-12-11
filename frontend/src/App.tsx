@@ -1,5 +1,6 @@
 
 import { useState } from "react";
+import { isAxiosError } from "axios";
 import UrlForm from "./components/UrlForm";
 import UrlResult from "./components/UrlResult";
 import { createShortUrl } from "./services/url.service";
@@ -25,11 +26,11 @@ function App() {
       const response = await createShortUrl(originalUrl);
 
       setResult(response.data);
-    } catch (error: any) {
+    } catch (error) {
       console.error("URL creation failed:", error);
 
       setError(
-        error.response?.data?.message ||
+        (isAxiosError(error) && error.response?.data?.message) ||
         "Something went wrong. Please try again."
       );
     } finally {
