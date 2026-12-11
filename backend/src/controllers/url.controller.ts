@@ -28,6 +28,11 @@ const recordClick = (shortCode: string): void => {
   });
 };
 
+// Public base for short links; set BASE_URL when behind a proxy or custom domain
+const getBaseUrl = (req: Request): string =>
+  process.env.BASE_URL?.replace(/\/+$/, "") ||
+  `${req.protocol}://${req.get("host")}`;
+
 // Create a shortened URL
 export const createShortUrl = asyncHandler(async (req, res) => {
   // Body already validated by the validate() middleware
@@ -40,7 +45,7 @@ export const createShortUrl = asyncHandler(async (req, res) => {
     data: {
       originalUrl: url.original_url,
       shortCode: url.short_code,
-      shortUrl: `${req.protocol}://${req.get("host")}/${url.short_code}`
+      shortUrl: `${getBaseUrl(req)}/${url.short_code}`
     }
   });
 });

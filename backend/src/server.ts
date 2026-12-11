@@ -1,4 +1,5 @@
 
+import "dotenv/config";
 import express from "express";
 import { pool } from "./config/db";
 import { initializeDatabase } from "./database/init";
@@ -7,15 +8,13 @@ import { validate } from "./middlewares/validate";
 import { shortCodeParamSchema } from "./validators/url.validator";
 import { redirectUrl } from "./controllers/url.controller";
 import cors from "cors";
-
-import "dotenv/config";
 import { redisClient } from "./config/redis";
 
 const app = express();
 
 app.use(
   cors({
-    origin: "http://localhost:5173",
+    origin: process.env.CORS_ORIGIN || "http://localhost:5173",
   })
 );
 
